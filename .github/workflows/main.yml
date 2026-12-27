@@ -1,0 +1,37 @@
+name: Build MPP
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - dev
+
+jobs:
+  build-mpp:
+    name: Build MPP
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Cache Gradle
+        uses: burrunan/gradle-cache-action@v3
+
+      - name: Build MPP
+        run: ./gradlew clean :patches:buildAndroid generatePatchesList -x test -x :patches:test
+
+      - name: Upload MPP
+        uses: actions/upload-artifact@v4
+        with:
+          name: morphe-patches-mpp
+          path: patches/build/libs/patches-*.mpp
+          if-no-files-found: error
